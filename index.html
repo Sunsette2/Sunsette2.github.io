@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercado Diario: Stock</title>
+    <style>
+        /* Importar fuente estilo pixel/retro */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #242424;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #1a1a1a 8%, transparent 8%),
+                radial-gradient(circle at 75% 75%, #1a1a1a 8%, transparent 8%),
+                radial-gradient(circle at 50% 50%, #2e2e2e 12%, transparent 12%),
+                linear-gradient(45deg, #1f1f1f 25%, transparent 25%, transparent 75%, #1f1f1f 75%),
+                linear-gradient(45deg, #1f1f1f 25%, #242424 25%, #242424 75%, #1f1f1f 75%);
+            background-size: 16px 16px, 16px 16px, 32px 32px, 32px 32px, 32px 32px;
+            background-position: 0 0, 8px 8px, 0 0, 0 0, 16px 16px;
+            
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #ffaa00;
+            text-shadow: 4px 4px #3f2a00;
+            margin-bottom: 35px;
+            font-size: 32px;
+            text-align: center;
+            line-height: 1.5;
+            letter-spacing: 2px;
+        }
+
+        /* Contenedor de Botones estilo Inventario ampliado */
+        .grid-botones {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 12px;
+            max-width: 1200px;
+            width: 100%;
+            background: #8b8b8b;
+            padding: 12px;
+            border: 5px solid #373737;
+            box-shadow: inset -5px -5px #555, inset 5px 5px #fff;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-botones {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .btn-minecraft {
+            background: #8b8b8b;
+            border: 4px solid #000;
+            box-shadow: inset -4px -4px #555, inset 4px 4px #fff;
+            color: #e0e0e0;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            padding: 18px 8px;
+            cursor: pointer;
+            text-shadow: 2px 2px #222;
+            transition: all 0.1s ease;
+            text-align: center;
+            user-select: none;
+        }
+
+        .btn-minecraft:hover:not(:disabled) {
+            background: #a1a1a1;
+            color: #fff;
+            box-shadow: inset -4px -4px #666, inset 4px 4px #fff;
+        }
+
+        .btn-minecraft:active:not(:disabled) {
+            box-shadow: inset 4px 4px #555, inset -4px -4px #fff;
+            padding-top: 21px;
+            padding-bottom: 15px;
+        }
+
+        .btn-minecraft:disabled {
+            background: #4a4a4a;
+            border-color: #222;
+            color: #777777;
+            box-shadow: none;
+            cursor: not-allowed;
+            text-shadow: none;
+        }
+
+        /* CONTENEDOR GRID MAXIMIZADO PARA SCREENSHOT GRANDE (5x2) */
+        .contenedor-resultados {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            border: 3px dashed #4a4a4a;
+        }
+
+        @media (max-width: 1024px) {
+            .contenedor-resultados {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Embed de Discord en formato Gigante */
+        .discord-embed {
+            background-color: #2f3136;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            animation: aparecer 0.25s ease-out forwards;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            border-left: 6px solid transparent;
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .embed-main {
+            padding: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            font-family: sans-serif;
+        }
+
+        .embed-content {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .embed-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #40444b;
+            padding-bottom: 6px;
+        }
+
+        /* Thumbnail Escalado para capturas de alta resolución */
+        .embed-thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            flex-shrink: 0;
+            margin-top: 4px;
+            image-rendering: pixelated; 
+        }
+
+        .embed-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .embed-field {
+            font-size: 14px;
+        }
+
+        .field-name {
+            color: #b9bbbe;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .field-value {
+            color: #dcddde;
+            word-wrap: break-word;
+            line-height: 1.3;
+        }
+
+        .btn-reset {
+            margin-top: 40px;
+            padding: 15px 30px;
+            background: #e62424;
+            color: white;
+            border: 4px solid #000;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: inset -4px -4px #8a1212, inset 4px 4px #ff6b6b;
+        }
+        .btn-reset:hover {
+            background: #ff3b3b;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Mercado Diario: Stock</h1>
+
+    <div class="grid-botones">
+        <button class="btn-minecraft" onclick="abrirBoton(this, 1)">01</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 2)">02</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 3)">03</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 4)">04</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 5)">05</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 6)">06</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 7)">07</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 8)">08</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 9)">09</button>
+        <button class="btn-minecraft" onclick="abrirBoton(this, 10)">10</button>
+    </div>
+
+    <div class="contenedor-resultados" id="resultados"></div>
+
+    <button class="btn-reset" onclick="reiniciar()">REINICIAR Cajas</button>
+
+    <script>
+        const RAREZAS = {
+            COMUN: { nombre: 'Común', color: '#55FFFF' },
+            POCO_COMUN: { nombre: 'Poco Común', color: '#1A8C1A' },
+            EPICO: { nombre: 'Épico', color: '#A335EE' },
+            LEGENDARIO: { nombre: 'Legendario', color: '#FFB800' },
+            MITICO: { nombre: 'Mítico', color: '#E62424' }
+        };
+
+        const ITEMS_BASE = [
+            { id: 1, nombre: "REVIVIR", probabilidad: 0.1, calidad: RAREZAS.MITICO, precio: "500 Diamantes c/u", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/totem_of_undying.png" },
+            { id: 2, nombre: "VIDA", probabilidad: 0.5, calidad: RAREZAS.MITICO, precio: "250 Diamantes c/u", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/glistering_melon_slice.png" },
+            { id: 3, nombre: "ELYTRAS", probabilidad: 1.0, calidad: RAREZAS.LEGENDARIO, precio: "150 Diamantes c/u", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/elytra.png" },
+            { id: 4, nombre: "MANZANA DE NOTCH", probabilidad: 1.5, calidad: RAREZAS.LEGENDARIO, precio: "100 Diams x 1/3 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/enchanted_golden_apple.png" },
+            { id: 5, nombre: "NETHERITE", probabilidad: 2.0, calidad: RAREZAS.LEGENDARIO, precio: "75 Diams x 2/5 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/netherite_ingot.png" },
+            { id: 6, nombre: "SHULKER", probabilidad: 3.0, calidad: RAREZAS.LEGENDARIO, precio: "50 Diamantes c/u", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/block/shulker_box.png" },
+            { id: 7, nombre: "LIBROS ENCANTADOS", probabilidad: 5.0, calidad: RAREZAS.EPICO, precio: "64 Esmeraldas x 2 libros", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/enchanted_book.png" },
+            { id: 8, nombre: "POCIONES", probabilidad: 7.0, calidad: RAREZAS.EPICO, precio: "32 Esmeraldas x 5 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/potion.png" },
+            { id: 9, nombre: "MANZANAS DORADAS", probabilidad: 8.0, calidad: RAREZAS.EPICO, precio: "32 Esmeraldas x 2/4 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/golden_apple.png" },
+            { id: 10, nombre: "DIAMANTE", probabilidad: 10.0, calidad: RAREZAS.EPICO, precio: "64 Esmeraldas x 10 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/diamond.png" },
+            { id: 11, nombre: "PERLAS DE ENDER", probabilidad: 15.0, calidad: RAREZAS.EPICO, precio: "30 Esmeraldas x Stack (16)", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/ender_pearl.png" },
+            { id: 12, nombre: "TNT", probabilidad: 15.0, calidad: RAREZAS.EPICO, precio: "130 Esmeraldas x 20 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/block/tnt.png" },
+            { id: 13, nombre: "OBSIDIANA", probabilidad: 25.0, calidad: RAREZAS.POCO_COMUN, precio: "8 Esmeraldas x 6/16 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/block/obsidian.png" },
+            { id: 14, nombre: "ORO", probabilidad: 30.0, calidad: RAREZAS.POCO_COMUN, precio: "100 Esmeraldas x 32 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/gold_ingot.png" },
+            { id: 15, nombre: "HIERRO", probabilidad: 35.0, calidad: RAREZAS.POCO_COMUN, precio: "30 Esmeraldas x 20 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/iron_ingot.png" },
+            { id: 16, nombre: "BOTELLA DE XP", probabilidad: 30.0, calidad: RAREZAS.POCO_COMUN, precio: "4 Esmeraldas x 1 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/experience_bottle.png" },
+            { id: 17, nombre: "ZANAHORIAS DE ORO", probabilidad: 40.0, calidad: RAREZAS.POCO_COMUN, precio: "120 Esmeraldas x 40 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/golden_carrot.png" },
+            { id: 18, nombre: "FLECHAS", probabilidad: 60.0, calidad: RAREZAS.COMUN, precio: "10 Esmeraldas x Stack", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/arrow.png" },
+            { id: 19, nombre: "CUERO", probabilidad: 70.0, calidad: RAREZAS.COMUN, precio: "20 Oro x 20 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/leather.png" },
+            { id: 20, nombre: "CARNE", probabilidad: 80.0, calidad: RAREZAS.COMUN, precio: "10 Oro x Stack", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/beef.png" },
+            { id: 21, nombre: "CARBÓN", probabilidad: 90.0, calidad: RAREZAS.COMUN, precio: "5 Oro x 32 u.", icon: "https://cdn.jsdelivr.net/gh/Invizya/Minecraft-Font-Render@master/assets/item/coal.png" }
+        ];
+
+        let itemsEntregados = [];
+
+        function obtenerItemFiltradoSinRepetir(numeroBoton) {
+            let listaFiltrada = ITEMS_BASE.filter(item => !itemsEntregados.includes(item.id));
+
+            if (numeroBoton >= 4 && numeroBoton <= 6) {
+                listaFiltrada = listaFiltrada.filter(item => item.calidad !== RAREZAS.COMUN);
+            } else if (numeroBoton >= 7 && numeroBoton <= 10) {
+                listaFiltrada = listaFiltrada.filter(item => item.calidad !== RAREZAS.COMUN && item.calidad !== RAREZAS.POCO_COMUN);
+            }
+
+            if (listaFiltrada.length === 0) {
+                listaFiltrada = ITEMS_BASE.filter(item => !itemsEntregados.includes(item.id));
+            }
+
+            const sumaPesos = listaFiltrada.reduce((acc, item) => acc + item.probabilidad, 0);
+            let r = Math.random() * sumaPesos;
+            
+            for (let i = 0; i < listaFiltrada.length; i++) {
+                if (r < listaFiltrada[i].probabilidad) {
+                    return listaFiltrada[i];
+                }
+                r -= listaFiltrada[i].probabilidad;
+            }
+            return listaFiltrada[listaFiltrada.length - 1];
+        }
+
+        function abrirBoton(boton, numero) {
+            boton.disabled = true;
+            boton.innerText = "X";
+            boton.style.background = "#3a3a3a";
+
+            const itemObtenido = obtenerItemFiltradoSinRepetir(numero);
+            itemsEntregados.push(itemObtenido.id);
+
+            const contenedorResultados = document.getElementById("resultados");
+            const embed = document.createElement("div");
+            embed.className = "discord-embed";
+            embed.style.borderLeftColor = itemObtenido.calidad.color;
+
+            embed.innerHTML = `
+                <div class="embed-main">
+                    <div class="embed-content">
+                        <div class="embed-title" style="color: ${itemObtenido.calidad.color};">Item #${numero}</div>
+                        <div class="embed-fields">
+                            <div class="embed-field">
+                                <div class="field-name">Ítem</div>
+                                <div class="field-value"><strong>${itemObtenido.nombre}</strong></div>
+                            </div>
+                            <div class="embed-field">
+                                <div class="field-name">Calidad</div>
+                                <div class="field-value" style="color: ${itemObtenido.calidad.color}; font-weight: bold; font-size: 12px;">${itemObtenido.calidad.nombre}</div>
+                            </div>
+                            <div class="embed-field">
+                                <div class="field-name">Precio</div>
+                                <div class="field-value">${itemObtenido.precio}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <img class="embed-thumbnail" src="${itemObtenido.icon}" alt="${itemObtenido.nombre}" onerror="this.style.display='none';">
+                </div>
+            `;
+
+            contenedorResultados.appendChild(embed);
+        }
+
+        function reiniciar() {
+            itemsEntregados = [];
+            document.getElementById("resultados").innerHTML = "";
+            const botones = document.querySelectorAll(".btn-minecraft");
+            botones.forEach((btn, index) => {
+                btn.disabled = false;
+                let num = (index + 1).toString().padStart(2, '0');
+                btn.innerText = num;
+                btn.style.background = "#8b8b8b";
+            });
+        }
+    </script>
+</body>
+</html>
